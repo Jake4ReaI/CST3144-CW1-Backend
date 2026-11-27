@@ -53,6 +53,14 @@ async function startServer() {
                 next(err);
             }
         });
+        app.post('/collection/:collectionName', async (req, res, next) => {
+            try {
+                const result = await req.collection.insertOne(req.body);
+                res.status(201).send({ msg: 'success', insertedId: result.insertedId });
+            } catch (err) {
+                next(err);
+            }
+        });
         const port = process.env.PORT || 3000;
         app.listen(port, () => console.log(`Express.js server running at localhost:${port}`));
     } catch (err) {
