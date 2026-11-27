@@ -72,7 +72,19 @@ async function startServer() {
             } catch (err) { next(err); }
         });
 
-        
+        app.put('/collection/:collectionName/:id', async (req, res, next) => {
+            try {
+                if (!ObjectId.isValid(req.params.id)) {
+                    return res.status(400).send({ msg: 'Invalid ObjectId' });
+                }
+                const result = await req.collection.updateOne(
+                    { _id: new ObjectId(req.params.id) }, { $set: req.body });
+                res.send(result.matchedCount === 1 ? { msg: 'success' } : { msg: 'error' });
+            } catch (err) { next(err); }
+        });
+
+
+
         const port = process.env.PORT || 3000;
         app.listen(port, () => console.log(`Express.js server running at localhost:${port}`));
     } catch (err) {
