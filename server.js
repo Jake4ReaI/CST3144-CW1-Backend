@@ -1,0 +1,44 @@
+// load Express.js and the MongoDB driver
+const express = require('express');
+const { MongoClient, ObjectId } = require('mongodb');
+const app = express();
+
+// parse JSON request bodies
+app.use(express.json());
+
+// configure CORS
+app.use((req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,HEAD,OPTIONS,POST,PUT,DELETE');
+    res.setHeader('Access-Control-Allow-Headers',
+        'Origin, Accept, X-Requested-With, Content-Type');
+    if (req.method === 'OPTIONS') {
+        return res.sendStatus(200);
+    }
+    next();
+});
+
+// connect to MongoDB (connection string kept in an environment variable)
+const uri = process.env.MONGODB_URI;
+const client = new MongoClient(uri);
+let db;
+
+async function startServer() {
+    try {
+        await client.connect();
+        console.log('Connected successfully to MongoDB');
+        db = client.db('AfterschoolWebstore');
+
+        // hi works
+        app.get('/', (req, res) => {
+            res.send('Select a collection, e.g., /collection/messages');
+        });
+
+        const port = process.env.PORT || 3000;
+        app.listen(port, () => console.log(`Express.js server running at localhost:${port}`));
+    } catch (err) {
+        console.error('MongoDB connection failed:', err);
+    }
+}
+
+startServer();
