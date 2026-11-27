@@ -116,6 +116,26 @@ async function startServer() {
             }
         });
 
+         app.get('/search', async (req, res, next) => {
+            try {
+                let lookingFor = req.query.q.toLowerCase();
+                let allLessons = await db.collection('lessons').find({}).toArray();
+                let found_Lessons = [];
+                for (let i = 0; i < allLessons.length; i++) {
+                    let lesson = allLessons[i];
+                    let teacher = await db.collection('teachers').findOne({ lessonIDs: lesson.id });
+                    let lessonText = lesson.subject + ' ' + lesson.location + ' ' + lesson.price + ' ' + lesson.Stock + ' ' + teacher.firstName + ' ' + teacher.lastName;
+                    if (lessonText.toLowerCase().indexOf(lookingFor) !== -1) {
+                        found_Lessons.push(lesson);
+                    }
+                }
+                res.send(found_Lessons);
+            } catch (err) {
+                next(err);
+            }
+        });
+
+
         app.use((err, req, res, next) => {
             console.error(err);
             res.status(500).send({ error: 'Server error' });
