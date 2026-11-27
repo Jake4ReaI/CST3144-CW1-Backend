@@ -99,6 +99,23 @@ async function startServer() {
             } catch (err) { next(err); }
         });
 
+        app.get('/enrolment/:lessonid', async (req, res, next) => {
+            try {
+                const orders = await db.collection('orders').find({}).toArray();
+                let enrolment = 0;
+                for (let i = 0; i < orders.length; i++) {
+                    for (let j = 0; j < orders[i].lessonIDs.length; j++) {
+                        if (orders[i].lessonIDs[j] == req.params.lessonid) {
+                            enrolment += 1;
+                        }
+                    }
+                }
+                res.send({ enrolment: enrolment });
+            } catch (err) {
+                next(err);
+            }
+        });
+
         app.use((err, req, res, next) => {
             console.error(err);
             res.status(500).send({ error: 'Server error' });
