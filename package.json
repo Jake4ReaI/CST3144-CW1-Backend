@@ -1,0 +1,11 @@
+{
+    "name": "cst3144-cw1-backend",
+    "private": true,
+    "scripts": {
+        "start": "node server.js"
+    },
+    "dependencies": {
+        "express": "^5.3.0",
+        "mongodb": "^7.9.1"
+    }
+}
