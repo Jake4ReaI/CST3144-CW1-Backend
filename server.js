@@ -30,10 +30,29 @@ async function startServer() {
         db = client.db('AfterschoolWebstore');
 
         // hi works
-        app.get('/', (req, res) => {
+        // app.get('/', (req, res) => {
+        //     res.send('Select a collection, e.g., /collection/messages');
+        // });
+        
+        // const port = process.env.PORT || 3000;
+        // app.listen(port, () => console.log(`Express.js server running at localhost:${port}`));
+         app.get('/', (req, res) => {
             res.send('Select a collection, e.g., /collection/messages');
         });
 
+        app.param('collectionName', (req, res, next, collectionName) => {
+            req.collection = db.collection(collectionName);
+            next();
+        });
+
+        app.get('/collection/:collectionName', async (req, res, next) => {
+            try {
+                const results = await req.collection.find({}).toArray();
+                res.send(results);
+            } catch (err) {
+                next(err);
+            }
+        });
         const port = process.env.PORT || 3000;
         app.listen(port, () => console.log(`Express.js server running at localhost:${port}`));
     } catch (err) {
