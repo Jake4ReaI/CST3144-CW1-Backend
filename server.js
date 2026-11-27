@@ -18,6 +18,11 @@ app.use((req, res, next) => {
     next();
 });
 
+app.use(function(request, response, next) {
+    console.log("Incoming!!! " + request.method + " to " + request.url);
+    next();
+});
+
 // connect to MongoDB (connection string kept in an environment variable)
 const uri = process.env.MONGODB_URI;
 const client = new MongoClient(uri);
