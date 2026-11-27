@@ -83,8 +83,21 @@ async function startServer() {
             } catch (err) { next(err); }
         });
 
+        
+        app.delete('/collection/:collectionName/:id', async (req, res, next) => {
+            try {
+                if (!ObjectId.isValid(req.params.id)) {
+                    return res.status(400).send({ msg: 'Invalid ObjectId' });
+                }
+                const result = await req.collection.deleteOne({ _id: new ObjectId(req.params.id) });
+                res.send(result.deletedCount === 1 ? { msg: 'success' } : { msg: 'error' });
+            } catch (err) { next(err); }
+        });
 
-
+        app.use((err, req, res, next) => {
+            console.error(err);
+            res.status(500).send({ error: 'Server error' });
+        });
         const port = process.env.PORT || 3000;
         app.listen(port, () => console.log(`Express.js server running at localhost:${port}`));
     } catch (err) {
