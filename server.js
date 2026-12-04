@@ -1,6 +1,7 @@
 // load Express.js and the MongoDB driver
 const express = require('express');
 const { MongoClient, ObjectId } = require('mongodb');
+var path = require("path");
 const app = express();
 
 // parse JSON request bodies
@@ -22,6 +23,9 @@ app.use(function(request, response, next) {
     console.log("Incoming!!! " + request.method + " to " + request.url);
     next();
 });
+
+var imagePath = path.resolve(__dirname, "images");
+app.use("/image", express.static(imagePath));
 
 // connect to MongoDB (connection string kept in an environment variable)
 const uri = process.env.MONGODB_URI;
@@ -139,6 +143,11 @@ async function startServer() {
         app.use((err, req, res, next) => {
             console.error(err);
             res.status(500).send({ error: 'Server error' });
+        });
+
+        app.use(function(req, res) {
+            res.status(404);
+            res.send("File not found!");
         });
         const port = process.env.PORT || 3000;
         app.listen(port, () => console.log(`Express.js server running at localhost:${port}`));
